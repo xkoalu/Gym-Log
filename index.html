@@ -91,15 +91,27 @@
   .ring-wrap{position:relative;width:74px;height:74px;flex:none;}
   .ring-wrap svg{transform:rotate(-90deg);}
   .ring-wrap > svg{overflow:visible;}
-  .ring-disc{fill:url(#ringDisc);}
-  .ring-tick{fill:none;stroke:var(--accent);stroke-opacity:.42;stroke-width:.6;}
-  .ring-tick.big{stroke-opacity:.9;stroke-width:.9;}
-  .ring-hair{fill:none;stroke:rgba(255,255,255,.1);stroke-width:.5;}
-  .ring-track{fill:none;stroke:rgba(120,190,255,.13);stroke-width:5;}
-  .ring-fill{fill:none;stroke:url(#ringGrad);stroke-width:5;stroke-linecap:butt;
-    transition:stroke-dasharray .5s ease;filter:drop-shadow(0 0 4px var(--accent));}
-  .ring-head-g{transform-origin:36px 36px;transition:transform .5s ease,opacity .3s ease;}
-  .ring-head{fill:#fff;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px var(--accent));}
+  /* 4.0.2: Level-Ring als Sechseck wie das App-Icon; XP laufen an den Kanten entlang */
+  .ring-wrap > svg.lv-hex{position:absolute;left:1px;top:1px;transform:none;}
+  .hx-glass{fill:url(#hexGlass);}
+  .hx-inner{fill:none;stroke:#fff;stroke-opacity:.12;stroke-width:.6;}
+  .hx-track{fill:none;stroke:var(--accent);stroke-opacity:.16;stroke-width:4.4;stroke-linejoin:miter;}
+  .hx-fill{fill:none;stroke:url(#hexGrad);stroke-width:4.4;stroke-linejoin:miter;stroke-linecap:butt;
+    transition:stroke-dasharray .5s ease;filter:drop-shadow(0 0 2.5px var(--accent));}
+  .hx-node{fill:#070b16;stroke:var(--accent);stroke-opacity:.5;stroke-width:.8;transition:fill .3s ease;}
+  .hx-node.on{fill:var(--accent);stroke:#fff;stroke-opacity:.9;}
+  .hx-head{fill:#fff;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px var(--accent));transition:transform .5s ease,opacity .3s ease;}
+  /* Aura der Schatten (ab Rang Ritter): Sechseck-Orbit aus Punkten und zwei wandernden Klammern */
+  .ring-aura{position:absolute;inset:0;pointer-events:none;display:none;}
+  .ring-wrap .ring-aura svg{position:absolute;left:1px;top:1px;overflow:visible;transform:none;}
+  .ha-glow{fill:none;stroke:var(--accent);stroke-width:5;opacity:.4;animation:haGlow 3.6s ease-in-out infinite;}
+  .ha-dots{fill:none;stroke:var(--accent);stroke-width:1.25;stroke-linecap:round;stroke-dasharray:.01 4.67;animation:haCrawl 40s linear infinite;}
+  .ha-brk{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-linejoin:miter;stroke-dasharray:19.125 108.375;
+    filter:drop-shadow(0 0 3px var(--accent));animation:haCrawlR 26s linear infinite;}
+  @keyframes haGlow{0%,100%{opacity:.28;}50%{opacity:.55;}}
+  @keyframes haCrawl{to{stroke-dashoffset:-234;}}
+  @keyframes haCrawlR{to{stroke-dashoffset:255;}}
+  @media (prefers-reduced-motion:reduce){ .ha-glow,.ha-dots,.ha-brk{animation:none;} }
   .ring-level{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
   .ring-level .num{font-family:var(--num);font-size:23px;font-weight:700;line-height:1;
     background:linear-gradient(180deg,#fff 30%,var(--accent) 140%);
@@ -1081,7 +1093,7 @@
   .arise-name{font-size:24px;font-weight:800;letter-spacing:.14em;margin-top:6px;opacity:0;animation:spArcIn .6s ease 1.45s forwards;}
   .arise-sub{font-size:12px;color:var(--text-dim);margin:6px 0 12px;opacity:0;animation:spArcIn .6s ease 1.7s forwards;}
   /* Optik-Stufen: Effekte leuchten immer in der App-Farbe (Titel oder – ab Elite wählbar – Schatten) */
-  body.sh-r2 .ring-wrap > svg{filter:drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 10px var(--accent));}
+  body.sh-r2 .ring-aura{display:block;}
   .sh-parts{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
   .sh-parts i{position:absolute;bottom:-8px;width:5px;height:5px;border-radius:50%;background:var(--accent);
     box-shadow:0 0 8px var(--accent);opacity:0;animation:shPart 2.6s ease-out forwards;}
@@ -1227,8 +1239,8 @@
   .mon-xp svg{display:block;width:100%;height:auto;}
   body.mon-sillad .xp-line{margin-bottom:2px;}
   body.mon-sillad .streak{margin-top:4px;}
-  body.mon-sillad .ring-wrap::after{content:"";position:absolute;inset:-6px;border-radius:50%;pointer-events:none;
-    background:radial-gradient(circle,transparent 58%,rgba(160,230,255,.10) 66%,transparent 74%);}
+  body.mon-sillad .ring-wrap::after{content:"";position:absolute;inset:-8px;pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90'%3E%3Cdefs%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='2.2'/%3E%3C/filter%3E%3C/defs%3E%3Cpath d='M36.00 -0.50L67.61 17.75L67.61 54.25L36.00 72.50L4.39 54.25L4.39 17.75Z' transform='translate(9 9)' fill='none' stroke='rgba(160,230,255,.32)' stroke-width='4' filter='url(%23b)'/%3E%3C/svg%3E") center/100% 100% no-repeat;}
   .mon-frost{position:absolute;inset:0;pointer-events:none;z-index:2;}
   .mon-frost i{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#dff7ff;box-shadow:0 0 5px #9fe3ff;opacity:.8;
     animation:monTw 3.2s ease-in-out infinite;}
@@ -1488,19 +1500,18 @@
     <button class="status-tab" id="statusBtn">STATUS</button>
     <button class="sh-chip" id="shChip" type="button" aria-label="Schattenarmee öffnen"></button>
     <div class="ring-wrap" id="secRing">
-      <svg width="72" height="72" viewBox="0 0 72 72">
+      <div class="ring-aura" aria-hidden="true"><svg viewBox="0 0 72 72" width="72" height="72"><defs><filter id="hexAuraBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter></defs><path class="ha-glow" d="M36.00 -4.50L71.07 15.75L71.07 56.25L36.00 76.50L0.93 56.25L0.93 15.75Z" filter="url(#hexAuraBlur)"></path><path class="ha-dots" d="M36.00 -3.00L69.77 16.50L69.77 55.50L36.00 75.00L2.23 55.50L2.23 16.50Z"></path><path class="ha-brk" d="M36.00 -6.50L72.81 14.75L72.81 57.25L36.00 78.50L-0.81 57.25L-0.81 14.75Z"></path></svg></div>
+      <svg class="lv-hex" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
         <defs>
-          <linearGradient id="ringGrad" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"></stop><stop offset=".3" style="stop-color:var(--accent)"></stop><stop offset="1" style="stop-color:var(--accent);stop-opacity:.75"></stop></linearGradient>
-          <radialGradient id="ringDisc" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#05080f" stop-opacity=".95"></stop><stop offset=".72" stop-color="#0a1322" stop-opacity=".9"></stop><stop offset="1" style="stop-color:var(--accent);stop-opacity:.22"></stop></radialGradient>
+          <radialGradient id="hexGlass" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#05080f" stop-opacity=".96"></stop><stop offset=".7" stop-color="#0a1322" stop-opacity=".92"></stop><stop offset="1" style="stop-color:var(--accent);stop-opacity:.25"></stop></radialGradient>
+          <linearGradient id="hexGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"></stop><stop offset=".35" style="stop-color:var(--accent)"></stop><stop offset="1" style="stop-color:var(--accent)"></stop></linearGradient>
         </defs>
-        <circle class="ring-disc" cx="36" cy="36" r="26.6"></circle>
-        <path class="ring-tick" d="M69.71 40.44L71.20 40.63M68.84 44.80L70.29 45.19M67.41 49.01L68.80 49.59M62.97 56.70L64.16 57.61M60.04 60.04L61.10 61.10M56.70 62.97L57.61 64.16M49.01 67.41L49.59 68.80M44.80 68.84L45.19 70.29M40.44 69.71L40.63 71.20M31.56 69.71L31.37 71.20M27.20 68.84L26.81 70.29M22.99 67.41L22.41 68.80M15.30 62.97L14.39 64.16M11.96 60.04L10.90 61.10M9.03 56.70L7.84 57.61M4.59 49.01L3.20 49.59M3.16 44.80L1.71 45.19M2.29 40.44L0.80 40.63M2.29 31.56L0.80 31.37M3.16 27.20L1.71 26.81M4.59 22.99L3.20 22.41M9.03 15.30L7.84 14.39M11.96 11.96L10.90 10.90M15.30 9.03L14.39 7.84M22.99 4.59L22.41 3.20M27.20 3.16L26.81 1.71M31.56 2.29L31.37 0.80M40.44 2.29L40.63 0.80M44.80 3.16L45.19 1.71M49.01 4.59L49.59 3.20M56.70 9.03L57.61 7.84M60.04 11.96L61.10 10.90M62.97 15.30L64.16 14.39M67.41 22.99L68.80 22.41M68.84 27.20L70.29 26.81M69.71 31.56L71.20 31.37"></path>
-        <path class="ring-tick big" d="M69.40 36.00L72.20 36.00M64.93 52.70L67.35 54.10M52.70 64.93L54.10 67.35M36.00 69.40L36.00 72.20M19.30 64.93L17.90 67.35M7.07 52.70L4.65 54.10M2.60 36.00L-0.20 36.00M7.07 19.30L4.65 17.90M19.30 7.07L17.90 4.65M36.00 2.60L36.00 -0.20M52.70 7.07L54.10 4.65M64.93 19.30L67.35 17.90"></path>
-        <circle class="ring-track" cx="36" cy="36" r="30"></circle>
-        <circle class="ring-hair" cx="36" cy="36" r="32.7"></circle>
-        <circle class="ring-hair" cx="36" cy="36" r="27.3"></circle>
-        <circle class="ring-fill" id="ringFill" cx="36" cy="36" r="30" stroke-dasharray="0 189"></circle>
-        <g class="ring-head-g" id="ringHeadG" style="opacity:0"><circle class="ring-head" cx="66" cy="36" r="2.9"></circle></g>
+        <path class="hx-glass" d="M36.00 5.80L62.15 20.90L62.15 51.10L36.00 66.20L9.85 51.10L9.85 20.90Z"></path>
+        <path class="hx-inner" d="M36.00 9.40L59.04 22.70L59.04 49.30L36.00 62.60L12.96 49.30L12.96 22.70Z"></path>
+        <path class="hx-track" d="M36.00 3.50L64.15 19.75L64.15 52.25L36.00 68.50L7.85 52.25L7.85 19.75Z"></path>
+        <path class="hx-fill" id="ringFill" d="M36.00 3.50L64.15 19.75L64.15 52.25L36.00 68.50L7.85 52.25L7.85 19.75Z" stroke-dasharray="0 195"></path>
+        <rect class="hx-node" id="ringN0" x="34.10" y="1.60" width="3.8" height="3.8" transform="rotate(45 36.00 3.50)"></rect><rect class="hx-node" id="ringN1" x="62.25" y="17.85" width="3.8" height="3.8" transform="rotate(45 64.15 19.75)"></rect><rect class="hx-node" id="ringN2" x="62.25" y="50.35" width="3.8" height="3.8" transform="rotate(45 64.15 52.25)"></rect><rect class="hx-node" id="ringN3" x="34.10" y="66.60" width="3.8" height="3.8" transform="rotate(45 36.00 68.50)"></rect><rect class="hx-node" id="ringN4" x="5.95" y="50.35" width="3.8" height="3.8" transform="rotate(45 7.85 52.25)"></rect><rect class="hx-node" id="ringN5" x="5.95" y="17.85" width="3.8" height="3.8" transform="rotate(45 7.85 19.75)"></rect>
+        <circle class="hx-head" id="ringHead" cx="0" cy="0" r="2.4" style="opacity:0"></circle>
       </svg>
       <div class="ring-level"><div class="num" id="levelNum">1</div><div class="lbl">LVL</div></div>
       <button class="sh-badge" id="shBadge" type="button" aria-label="Schattenarmee öffnen" style="display:none"></button>
@@ -1684,7 +1695,7 @@
 "use strict";
 
 var KEY = "gymlog_v2_state";
-var APP_VERSION = "4.0.1";
+var APP_VERSION = "4.0.2";
 
 /* ---------- Übungskatalog ----------
    bench = geschätztes 1RM eines durchschnittlich trainierten Mannes als Vielfaches
@@ -5180,6 +5191,10 @@ function openCodebreaker(){
 
 /* ---------- Update-Neuigkeiten ---------- */
 var NEWS=[
+ {v:"4.0.2", t:"Neuer Level-Ring", items:[
+   "Der Level-Ring ist jetzt ein Sechseck wie das App-Icon: Deine XP laufen an den Kanten entlang, jede erreichte Ecke leuchtet auf",
+   "Die Aura der Schatten zieht als eigener Sechseck-Orbit um den Ring, statt ihn zu überstrahlen"
+ ]},
  {v:"4.0.1", t:"Bestwert und Rekord", items:[
    "Ab 1. Februar zählt der Bestwert einer Übung nur noch die letzten 90 Tage, genau wie die Liga. Nach einer Pause stellst du so schnell wieder Bestwerte auf",
    "Dein bester Wert aller Zeiten bleibt als Rekord stehen: auf der Übungskarte, in der Rekordtafel und für Erfolge und Titel"
@@ -6192,10 +6207,24 @@ function renderHud(){
   renderHudTitle();
   renderFrost();
   applyShadowFx();
-  var c=2*Math.PI*30;
-  document.getElementById("ringFill").setAttribute("stroke-dasharray",(c*lv.into/lv.need)+" "+c);
-  var hg=document.getElementById("ringHeadG");
-  if(hg){ hg.style.transform="rotate("+(360*lv.into/lv.need).toFixed(2)+"deg)"; hg.style.opacity=lv.into>0?"1":"0"; }
+  setHexRing(lv.need>0 ? lv.into/lv.need : 0);
+}
+/* 4.0.2: XP als Weg an den Kanten des Sechsecks, oben beginnend im Uhrzeigersinn */
+function hexPt(R, i){ var a=(i*60-90)*Math.PI/180; return [36+R*Math.cos(a), 36+R*Math.sin(a)]; }
+function setHexRing(frac){
+  frac=Math.max(0, Math.min(1, frac||0));
+  var per=6*32.5, fl=document.getElementById("ringFill");
+  if(fl) fl.setAttribute("stroke-dasharray", (frac*per).toFixed(2)+" "+per);
+  var pos=frac*6, k=Math.min(5, Math.floor(pos)), t=pos-k, a=hexPt(32.5,k), b=hexPt(32.5,k+1);
+  var hd=document.getElementById("ringHead");
+  if(hd){
+    hd.style.transform="translate("+(a[0]+(b[0]-a[0])*t).toFixed(2)+"px,"+(a[1]+(b[1]-a[1])*t).toFixed(2)+"px)";
+    hd.style.opacity=frac>0?"1":"0";
+  }
+  for(var i=0;i<6;i++){
+    var n=document.getElementById("ringN"+i);
+    if(n) n.setAttribute("class", "hx-node"+(frac>0 && i<=pos+1e-9 ? " on" : ""));
+  }
 }
 
 function renderExList(){

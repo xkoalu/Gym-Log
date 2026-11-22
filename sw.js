@@ -1,7 +1,7 @@
 /* GYM.LOG Service Worker
    Bei jeder neuen Version die Zahl in CACHE erhöhen –
    dadurch wird der alte Zwischenspeicher verworfen. */
-var CACHE = "gymlog-v4.0.1";
+var CACHE = "gymlog-v4.0.2";
 
 var SHELL = [
   "./",
