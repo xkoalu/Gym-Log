@@ -1695,7 +1695,7 @@
 "use strict";
 
 var KEY = "gymlog_v2_state";
-var APP_VERSION = "4.0.2";
+var APP_VERSION = "4.0.3";
 
 /* ---------- Übungskatalog ----------
    bench = geschätztes 1RM eines durchschnittlich trainierten Mannes als Vielfaches
@@ -1743,6 +1743,7 @@ var CATALOG=[
 {id:"arnold",     g:"Schultern",n:"Arnold-Press",                     b:0.62, w:1.2, ps:1},
 {id:"seitheben",  g:"Schultern",n:"Seitheben (pro Kurzhantel)",       b:0.15, w:0.8},
 {id:"seith_cable",g:"Schultern",n:"Seitheben am Kabelzug",            b:0.13, w:0.7},
+{id:"seith_masch",g:"Schultern",n:"Seitheben (Maschine)",             b:0.57, w:0.7},
 {id:"rev_bfly",   g:"Schultern",n:"Reverse Butterfly",                b:0.70, w:0.7},
 {id:"facepull",   g:"Schultern",n:"Face Pulls",                       b:0.50, w:0.7},
 {id:"frontraise", g:"Schultern",n:"Frontheben",                       b:0.25, w:0.6},
@@ -5191,6 +5192,11 @@ function openCodebreaker(){
 
 /* ---------- Update-Neuigkeiten ---------- */
 var NEWS=[
+ {v:"4.0.3", t:"Seitheben an der Maschine", items:[
+   "Neue Übung: Seitheben (Maschine). Du fügst sie im Profil unter Trainingsplan hinzu: Tag antippen, \u201e+ Übung hinzufügen\u201c, Schultern",
+   "Eingetragen wird das Gewicht, das am Gerät steht",
+   "Hast du das Gerät früher unter einer anderen Seitheben-Variante eingetragen? Im Verlauf löschst du den Eintrag mit \u00d7, Bestwerte und Liga rechnen sich dann neu"
+ ]},
  {v:"4.0.2", t:"Neuer Level-Ring", items:[
    "Der Level-Ring ist jetzt ein Sechseck wie das App-Icon: Deine XP laufen an den Kanten entlang, jede erreichte Ecke leuchtet auf",
    "Die Aura der Schatten zieht als eigener Sechseck-Orbit um den Ring, statt ihn zu überstrahlen"
@@ -5506,7 +5512,7 @@ shoulder_db:{p:["delt_f"],s:["triceps","traps"]},
 shoulder_p:{p:["delt_f"],s:["triceps"]},
 arnold:{p:["delt_f"],s:["triceps"]},
 seitheben:{p:["delt_f","delt_b"],s:["traps"]},
-seith_cable:{p:["delt_f","delt_b"],s:["traps"]},
+seith_cable:{p:["delt_f","delt_b"],s:["traps"]}, seith_masch:{p:["delt_f","delt_b"],s:["traps"]},
 rev_bfly:{p:["delt_b"],s:["traps","lat"]},
 facepull:{p:["delt_b"],s:["traps"]},
 frontraise:{p:["delt_f"],s:[]},
