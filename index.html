@@ -1228,7 +1228,7 @@
   .ab-k{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.2em;color:var(--bc,var(--accent));}
   .ab-n{font-weight:700;font-size:13.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   @media (prefers-reduced-motion:reduce){ .ach-banner{transition:none;} }
-  /* ---------- 4.0.0 Teil 2: Monarchen-Schatten ---------- */
+  /* ---------- 4.0.0 Teil 2: Herrscher-Schatten ---------- */
   /* Gelidor: Eisdolch statt XP-Leiste (Entwurf aus 3.1.1) */
   .mon-xp{display:none;}
   body.mon-sillad .xp-bar-track{height:auto;background:none;box-shadow:none;transform:none;margin:0 0 0 -6px;}
@@ -1245,7 +1245,7 @@
   .mon-frost i{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:#dff7ff;box-shadow:0 0 5px #9fe3ff;opacity:.8;
     animation:monTw 3.2s ease-in-out infinite;}
   @keyframes monTw{0%,100%{opacity:.25;}50%{opacity:.95;}}
-  /* Monarchen in der Schattenarmee */
+  /* Herrscher in der Schattenarmee */
   .mon-head{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--text-dim);text-align:left;margin:2px 2px 0;
     display:flex;justify-content:space-between;gap:8px;}
   .sh-row.mon{background:linear-gradient(100deg,rgba(var(--mr),.10),rgba(4,8,18,.45) 60%);}
@@ -1695,7 +1695,7 @@
 "use strict";
 
 var KEY = "gymlog_v2_state";
-var APP_VERSION = "4.0.4";
+var APP_VERSION = "4.0.5";
 
 /* ---------- Übungskatalog ----------
    bench = geschätztes 1RM eines durchschnittlich trainierten Mannes als Vielfaches
@@ -3142,7 +3142,7 @@ var TITLES = [
   {id:"sh_krieg",  r:"episch",   m:"Der Kriegsherr",       w:"Die Kriegsherrin",       d:function(){return "Einen Schatten auf Rang General gebracht";}, f:function(st){return shOf(st).maxR>=4;}},
   {id:"sh_heer",   r:"episch",   m:"Heerführer",           w:"Heerführerin",           d:function(){return "6 Schatten erweckt";}, f:function(st){return shOf(st).owned>=6;}},
   /* MYTHISCH */
-  {id:"herrscher",  r:"mythisch",m:"Herrscher der Schwerkraft",w:"Herrscherin der Schwerkraft",d:function(){return "Meister-Liga in einer Muskelgruppe";}, f:function(st){return st.bestLeague()>=5;}},
+  {id:"herrscher",  r:"mythisch",m:"Bezwinger der Schwerkraft",w:"Bezwingerin der Schwerkraft",d:function(){return "Meister-Liga in einer Muskelgruppe";}, f:function(st){return st.bestLeague()>=5;}},
   {id:"ewig",       r:"mythisch",m:"Der Ewige",          w:"Die Ewige",           d:function(){return "52 Wochen in Folge trainiert";}, f:function(st){return st.maxWeekStreak>=52;}},
   {id:"titan",      r:"mythisch",m:"Titan",              w:"Titanin",             d:function(){return "Insgesamt "+kg(5000000)+" bewegt";}, f:function(st){return st.totalVol>=5000000;}},
   {id:"unermuedl",  r:"mythisch",m:"Der Unermüdliche",   w:"Die Unermüdliche",    d:function(){return "An 250 Tagen trainiert";}, f:function(st){return st.workoutDays>=250;}},
@@ -3163,7 +3163,7 @@ var TITLES = [
   {id:"namenlos",   r:"legendaer",m:"Der Namenlose",     w:"Die Namenlose",       d:function(){return "Alle anderen Titel gesammelt";}, f:function(){return false;}},
   /* SONDERSTUFE */
   {id:"vollkommen",r:"sonder", hidden:true, m:"Der Vollkommene",  w:"Die Vollkommene",     d:function(){return "Alle Erfolge der App freigeschaltet";}, f:function(st){return st.allAchDone();}},
-  {id:"monarch",    r:"sonder",  m:"Schattenmonarch",    w:"Schattenmonarchin",   d:function(){return "Alle Kategorien mindestens in Diamant, mindestens die Hälfte davon in der Meister-Liga";}, f:function(st){ var n=activeGroups().length; return st.groupsAtLeast(4)>=n && st.groupsAtLeast(5)>=Math.ceil(n/2); }},
+  {id:"monarch",    r:"sonder",  m:"Herrscher der Schatten",    w:"Herrscherin der Schatten",   d:function(){return "Alle Kategorien mindestens in Diamant, mindestens die Hälfte davon in der Meister-Liga";}, f:function(st){ var n=activeGroups().length; return st.groupsAtLeast(4)>=n && st.groupsAtLeast(5)>=Math.ceil(n/2); }},
   {id:"sh_legion", r:"sonder",   m:"Gebieter der Legion",  w:"Gebieterin der Legion",  d:function(){return "Alle neun Schatten mindestens auf Rang General";}, f:function(st){return shOf(st).allGen;}},
   /* BERÜCHTIGT (versteckt bis freigeschaltet) */
   {id:"codebreaker",r:"geheim", hidden:true, secret:true, m:"Codebreaker", w:"Codebreakerin",
@@ -3712,7 +3712,7 @@ function arcTitleDefs(y){
     {id:"wa"+y+"_unge",    r:R, season:y, tier:4, m:"Der Ungebrochene", w:"Die Ungebrochene",
      d:function(){ return "Jede Arc-Woche deinen Rhythmus geschafft"; },
      f:function(){ return A().rhythmEvery; }},
-    {id:"wa"+y+"_monarch", r:R, season:y, tier:5, shimmer:"ice", m:"Frostmonarch", w:"Frostmonarchin",
+    {id:"wa"+y+"_monarch", r:R, season:y, tier:5, shimmer:"ice", m:"Herrscher des Frosts", w:"Herrscherin des Frosts",
      d:function(){ return "Jede Woche gesichert, Schwur gehalten, stärker zurück"; },
      f:function(){ var a=A(); return a.securedEvery && a.oathKept && a.strongerEver; }},
     {id:"wa"+y+"_schlaf",  r:"beruecht", season:y, m:"Der Winterschläfer", w:"Die Winterschläferin",
@@ -4171,7 +4171,7 @@ function openArcDetails(y){
           (sw.current?'<button class="arc-btn ghost" id="jkUndo">Rückgängig</button>':'');
       } else if(a.phase==="active"){
         var opts=a.weeks.filter(function(x){ return x.eligible && !x.future && !x.secured; });
-        joker+='<p class="dim">Einmal pro Arc: Eine Woche, in der du krank warst, zählt nicht als verpasst – wichtig für „Der Ungebrochene“, „Frostmonarch“ und „Kein Winterschlaf“. Training mit Fieber soll sich nicht lohnen.</p>';
+        joker+='<p class="dim">Einmal pro Arc: Eine Woche, in der du krank warst, zählt nicht als verpasst – wichtig für „Der Ungebrochene“, „Herrscher des Frosts“ und „Kein Winterschlaf“. Training mit Fieber soll sich nicht lohnen.</p>';
         joker+= opts.length
           ? '<select id="jkSel">'+opts.map(function(x){ return '<option value="'+x.i+'"'+(x.current?' selected':'')+'>Woche '+(x.i+1)+' · '+weekSpan(x)+(x.current?' (diese Woche)':'')+'</option>'; }).join("")+'</select>'+
             '<button class="arc-btn ghost" id="jkSet">Joker einsetzen</button>'
@@ -4193,7 +4193,7 @@ function openArcDetails(y){
       rbBtnHTML(y)+grid+wk+oath+joker+tl+
       '<h4>So funktioniert’s</h4>'+
       '<p class="dim">Jede Woche drei Quests: dein Rhythmus und zwei wechselnde, für alle gleich. Jede Quest bringt '+ARC_QXP+' XP, eine gesicherte Woche (alle drei) zusätzlich '+ARC_WXP+' XP.</p>'+
-      '<p class="dim">„Der Ungebrochene“, „Frostmonarch“ und „Kein Winterschlaf“ brauchen mindestens '+ARC_BIG+' Arc-Wochen. Wer später einsteigt, beginnt seinen Arc am Tag des Schwurs; eine Einstiegswoche zählt für „jede Woche“ nur, wenn noch mindestens 4 Tage übrig sind.</p>'+
+      '<p class="dim">„Der Ungebrochene“, „Herrscher des Frosts“ und „Kein Winterschlaf“ brauchen mindestens '+ARC_BIG+' Arc-Wochen. Wer später einsteigt, beginnt seinen Arc am Tag des Schwurs; eine Einstiegswoche zählt für „jede Woche“ nur, wenn noch mindestens 4 Tage übrig sind.</p>'+
       '<p class="dim">Bei \u201eTraining vor 12 Uhr abschließen\u201c zählt der Moment, in dem du auf \u201eAbschließen\u201c tippst. Ein Lauf zählt, wenn du ihn vor 12 Uhr loggst.</p>'+
       '<p class="dim">„Stärker zurück“ zählt ab dem 1. Januar: Dann muss jede Liga über deinem Stand zum Arc-Start liegen.</p>'+
       '<p class="dim">Frost ist rein optisch: Nach 7 Tagen ohne Training legt sich Raureif über den Charakterbogen, nach 14 Tagen friert er zu. Es geht nichts verloren.</p>'+
@@ -4374,7 +4374,7 @@ function renderShadowBadge(a){
   bd.innerHTML=shSig(a.d.id);
   bd.style.setProperty("--bc", a.d.c);
   bd.style.setProperty("--bcg", hexA(a.d.c,.45));
-  bd.setAttribute("title", a.d.n+" · "+(a.d.monarch?"Monarch, Stufe "+ROMAN[a.p||1]:SH_RANKS[a.r]));
+  bd.setAttribute("title", a.d.n+" · "+(a.d.monarch?"Herrscher, Stufe "+ROMAN[a.p||1]:SH_RANKS[a.r]));
 }
 /* Kann gerade etwas erweckt oder der aktive Schatten aufgewertet werden? */
 function shReady(){
@@ -4456,7 +4456,7 @@ function renderShadowCard(){
   if(a){
     sig=shSigBox(a.d, true);
     name=a.d.n.toUpperCase();
-    sub=(a.d.monarch?'Monarch · Stufe '+ROMAN[a.p||1]:SH_RANKS[a.r])+' · '+n+'/'+SHADOWS.length+' Schatten · <span class="sh-frag">'+bal+' ◆</span>';
+    sub=(a.d.monarch?'Herrscher · Stufe '+ROMAN[a.p||1]:SH_RANKS[a.r])+' · '+n+'/'+SHADOWS.length+' Schatten · <span class="sh-frag">'+bal+' ◆</span>';
   } else {
     sig=shSigBox(nx||SHADOWS[0], false);
     name="NOCH KEIN SCHATTEN";
@@ -5193,6 +5193,11 @@ function openCodebreaker(){
 
 /* ---------- Update-Neuigkeiten ---------- */
 var NEWS=[
+ {v:"4.0.5", t:"Drei Titel mit neuem Namen", items:[
+   "Der Titel aus dem Winter Arc heißt jetzt Herrscher des Frosts bzw. Herrscherin des Frosts",
+   "Aus Schattenmonarch wird Herrscher der Schatten bzw. Herrscherin der Schatten",
+   "Aus Herrscher der Schwerkraft wird Bezwinger der Schwerkraft bzw. Bezwingerin der Schwerkraft. Wer einen der Titel schon trägt, behält ihn"
+ ]},
  {v:"4.0.4", t:"Neue Namen für die Schatten", items:[
    "Deine Schatten tragen jetzt eigene Namen, du findest sie wie gewohnt in der Schattenarmee",
    "Farbe, Zeichen, Rang und Fragmente bleiben bei jedem Schatten gleich, es geht nichts verloren"
@@ -7762,10 +7767,10 @@ document.getElementById("loadBtn").addEventListener("click", function(){
 
 /* ---------- Neuigkeiten mit Startdatum: erscheinen erst ab ihrem Tag, auch im Versionsverlauf ---------- */
 var NEWS_DATED=[
- {v:"4.0.0", from:"2027-02-01", t:"Die Monarchen erwachen", items:[
+ {v:"4.0.0", from:"2027-02-01", t:"Die Herrscher erwachen", items:[
    "Rückblick auf deinen Winter Arc, für alle mit Schwur: Karten zum Durchtippen und Teilen, jederzeit wieder in den Winter-Arc-Details",
-   "Jormunds Challenge vom 1. bis 28. Februar: Sammle in vier Wochen viermal dein Wochenziel an Trainings. Annehmen bis 7. Februar; es winken der Titel Monarch des Anfangs, Jormunds Schatten und 20 Fragmente",
-   "Monarchen-Schatten: Besiegte Monarchen schließen sich deiner Armee an und verändern den Charakterbogen. Den Anfang macht Gelidor, für alle, die ihren Winter-Arc-Schwur gehalten haben",
+   "Jormunds Challenge vom 1. bis 28. Februar: Sammle in vier Wochen viermal dein Wochenziel an Trainings. Annehmen bis 7. Februar; es winken der Titel Herrscher des Anfangs, Jormunds Schatten und 20 Fragmente",
+   "Herrscher-Schatten: Besiegte Herrscher schließen sich deiner Armee an und verändern den Charakterbogen. Den Anfang macht Gelidor, für alle, die ihren Winter-Arc-Schwur gehalten haben",
    "Ligen bei Körpergewichtsübungen neu eingestuft",
    "Bestwerte gelten ab heute für die letzten 90 Tage; dein Allzeit-Wert steht als Rekord daneben"
  ]}
@@ -7785,7 +7790,7 @@ function newsHistory(){
     .concat(NEWS);
 }
 
-/* ===================== 4.0.0 · Teil 2: Abschluss des Winter Arc, Referenzwerte, Monarchen-Schatten, Startfolge ===================== */
+/* ===================== 4.0.0 · Teil 2: Abschluss des Winter Arc, Referenzwerte, Herrscher-Schatten, Startfolge ===================== */
 
 /* ---------- Referenzwerte für Körpergewichtsübungen: neue Werte ab 1. Februar 2027 ----------
    Freigegeben am 16. November. Der Abschluss des Winter Arc 2026 rechnet ausdrücklich mit den alten. */
@@ -7998,10 +8003,10 @@ function arcFinalCompute(y){
   return F;
 }
 
-/* ---------- Monarchen-Schatten ----------
-   Besiegte Monarchen schließen sich der Armee an; sie kosten keine Fragmente.
+/* ---------- Herrscher-Schatten ----------
+   Besiegte Herrscher schließen sich der Armee an; sie kosten keine Fragmente.
    Jeder Sieg in ihrem Event hebt die Prestige-Stufe (I bis V). Aktiv ist immer
-   genau ein Schatten: ein Monarch oder einer aus der Armee.                 */
+   genau ein Schatten: ein Herrscher oder einer aus der Armee.                 */
 var MON_IDS=["sillad","legia","rakan"], MON_TOTAL=8;
 var ROMAN=["","I","II","III","IV","V"], PRESTIGE=["","Bezwungen","Gebunden","Entfesselt","Souverän","Ewig"];
 var MON_STAR="M12 3l2.6 6h6.4l-5.2 4 2 6.4-5.8-4-5.8 4 2-6.4L3 9h6.4z";
@@ -8052,7 +8057,7 @@ function eventFrags(){
   Object.keys(ev).forEach(function(k){ n+=(ev[k]&&ev[k].frags)||0; });
   return n;
 }
-/* Optik des aktiven Monarchen; nur der aktive zeigt seine Besonderheit */
+/* Optik des aktiven Herrschers; nur der aktive zeigt seine Besonderheit */
 function applyMonarchFx(a){
   var b=document.body; if(!b || !b.classList) return;
   var id=(a && a.d && a.d.monarch) ? a.d.monarch : null;
@@ -8173,7 +8178,7 @@ function silFrost(on){
   w.appendChild(fd);
 }
 
-/* ---------- Monarchen in der Schattenarmee ---------- */
+/* ---------- Herrscher in der Schattenarmee ---------- */
 function monStars(n, col){
   var h='<span class="stars" aria-label="Prestige '+n+' von 5">';
   for(var i=0;i<5;i++) h+='<svg viewBox="0 0 24 24" fill="'+(i<n?col:'none')+'" stroke="'+(i<n?col:'#4a5a70')+'" stroke-width="1.6" aria-hidden="true"><path d="'+MON_STAR+'"/></svg>';
@@ -8224,8 +8229,8 @@ function monarchSectionHTML(){
     "M12 2.5l1.7 6 5.6-2.4-3.2 5 5.4 2.6-6 .7 1.3 6.3-4.8-4-4.8 4 1.3-6.3-6-.7 5.4-2.6-3.2-5 5.6 2.4z"];
   var mh='<div class="mon-more"><span class="sigs">'+sigs.map(function(p){
       return '<svg viewBox="0 0 24 24" fill="none" stroke="#7d93b2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg>'; }).join("")+
-    '</span><span>'+more+' weitere Monarchen erscheinen mit ihren Challenges und Events</span></div>';
-  return '<div class="mon-head"><span>MONARCHEN · '+monOwnedCount()+'/'+MON_TOTAL+' BEZWUNGEN</span><span>KOSTEN KEINE ◆</span></div>'+
+    '</span><span>'+more+' weitere Herrscher erscheinen mit ihren Challenges und Events</span></div>';
+  return '<div class="mon-head"><span>HERRSCHER · '+monOwnedCount()+'/'+MON_TOTAL+' BEZWUNGEN</span><span>KOSTEN KEINE ◆</span></div>'+
     rows+mh+'<div class="mon-head" style="margin-top:8px"><span>SCHATTEN</span><span></span></div>';
 }
 
@@ -8488,7 +8493,7 @@ function rbCards(F){
     var sd=monDef("sillad"), lv=levelFromXP(S.totalXP), fr=lv.need>0?lv.into/lv.need:0;
     C.push('<section class="card c8" data-k="sillad"><canvas width="720" height="1440"></canvas><div class="flash"></div>'+
       '<div class="pre">'+
-        '<div class="eyebrow rise"'+rbD(.3)+'>Monarch bezwungen</div>'+
+        '<div class="eyebrow rise"'+rbD(.3)+'>Herrscher bezwungen</div>'+
         '<div class="sign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+sd.sig+'"/></svg></div>'+
         '<div class="mon frosttext rise"'+rbD(2.0)+'>GELIDOR</div>'+
         '<div class="mont rise"'+rbD(2.2)+'>KÖNIG DES SCHNEEVOLKS</div>'+
@@ -9107,7 +9112,7 @@ function drawWolf(cv, open){
 }
 
 /* ===================== 4.0.0 · Teil 3: Event-Engine und Jormunds Challenge ===================== */
-/* Jedes Event ist ein Eintrag mit Monarch, Daten, Farbe und Regeln. Wochen laufen von Montag bis Sonntag;
+/* Jedes Event ist ein Eintrag mit Herrscher, Daten, Farbe und Regeln. Wochen laufen von Montag bis Sonntag;
    ein Trainingstag ist ein Tag mit mindestens einem geloggten Satz, ein Lauf zählt nur mit aktivem Laufen.
    Event-Titel und -Erfolge zählen nicht für den Namenlosen und den Vollkommenen.                       */
 var EVENTS=[
@@ -9273,7 +9278,7 @@ function openEventDone(ev){
 
 /* ---------- Event-Titel ---------- */
 RARITY.ev_legia2027={label:"Jormund 2027", color:"#8cc46e", ico:"rEpisch", ev:"legia2027"};
-TITLES.push({id:"legia27_anfang", r:"ev_legia2027", ev:"legia2027", tier:3, m:"Monarch des Anfangs", w:"Monarchin des Anfangs",
+TITLES.push({id:"legia27_anfang", r:"ev_legia2027", ev:"legia2027", tier:3, m:"Herrscher des Anfangs", w:"Herrscherin des Anfangs",
   d:function(){ return "In 4 Wochen 4× dein Wochenziel an Trainings gesammelt (Jormunds Challenge 2027)"; },
   f:function(){ var s=evState("legia2027"); return !!(s && s.done); }});
 /* sichtbar, solange das Event läuft und man noch dabei sein kann */
@@ -9359,7 +9364,7 @@ function legiaCardHTML(){
         '<button type="button" id="lgPlus" aria-label="Wochenziel erhöhen"'+(legiaPick>=rg.max?' class="off" disabled':'')+'>+</button>'+
         '<span class="u">Trainings pro Woche<br>mindestens '+rg.min+' · Ziel: <b>'+(4*legiaPick)+' Trainings</b></span></div>'+
       '<div class="mk-sub"><span>BELOHNUNG</span></div>'+
-      '<div class="mk-rew"><span>TITEL '+(t?titleName(t).toUpperCase():'MONARCH DES ANFANGS')+'</span><span>JORMUNDS SCHATTEN</span><span>+'+E.frags+' ◆</span><span>+'+E.xp+' XP</span></div>'+
+      '<div class="mk-rew"><span>TITEL '+(t?titleName(t).toUpperCase():'HERRSCHER DES ANFANGS')+'</span><span>JORMUNDS SCHATTEN</span><span>+'+E.frags+' ◆</span><span>+'+E.xp+' XP</span></div>'+
       '<button type="button" class="mk-btn" id="lgAccept">Challenge annehmen</button>'+
       '<p class="mk-fine">'+evIco(EV_LOCK)+'<span>Annehmen bis Sonntag, 7. Februar. Trainings ab 1. Februar zählen schon'+
         (L.since?' – '+(L.since===1?'dein erstes ist schon dabei':'deine ersten '+L.since+' sind schon dabei'):'')+'. Das Wochenziel steht mit dem Annehmen fest.</span></p>';
@@ -10050,7 +10055,7 @@ RARITY.ev_jagd2027={label:"Jagdsaison 2027", color:JAGD_ACCENT, ico:"wolf", ev:"
      d:function(){ return "In 6 Jagdwochen das Alpha erlegt (Schwur bis 14. März)"; }, f:function(){ var r=R(); return jagdJoined() && r.big && r.alphaWeeks>=6; }},
     {id:"jagd27_gier", r:"ev_jagd2027", ev:"jagd2027", tier:4, m:"Der Unersättliche", w:"Die Unersättliche",
      d:function(){ return "In 4 Jagdwochen jeweils alle drei Beutetiere erlegt"; }, f:function(){ return jagdJoined() && R().fullWeeks>=4; }},
-    {id:"jagd27_monarch", r:"ev_jagd2027", ev:"jagd2027", tier:5, shimmer:"falbe", m:"Monarch der Fänge", w:"Monarchin der Fänge",
+    {id:"jagd27_monarch", r:"ev_jagd2027", ev:"jagd2027", tier:5, shimmer:"falbe", m:"Herrscher der Fänge", w:"Herrscherin der Fänge",
      d:function(){ return "Jede Jagdwoche gesichert, Schwur gehalten und Jäger-Rang S (Schwur bis 14. März)"; },
      f:function(){ var r=R(); return jagdJoined() && r.big && r.securedAll && r.kept && r.rank>=5 && today()>=r.weeks[7].to; }},
     {id:"jagd27_gejagt", r:"beruecht", ev:"jagd2027", m:"Der Gejagte", w:"Die Gejagte",
