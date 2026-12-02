@@ -1477,6 +1477,17 @@
     .sp-wolf{transition:none;}
   }
 </style>
+<style>
+.sg-box{margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:10px;background:rgba(4,8,18,.55);text-align:left}
+.sg-box h4{margin:0 0 4px;font-size:12px;letter-spacing:.16em;color:var(--accent);font-weight:700}
+.sg-box p{margin:0 0 8px;font-size:12px;color:var(--text-dim);line-height:1.35}
+.sg-box textarea,.sg-box input{display:block;width:100%;box-sizing:border-box;background:rgba(0,0,0,.35);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px 8px;font:12px/1.3 ui-monospace,Menlo,monospace}
+.sg-box textarea{height:54px;resize:none;margin-bottom:8px;word-break:break-all}
+.sg-box input{font-size:16px}
+.sg-sep{height:1px;background:var(--border);margin:14px 0 12px}
+.sg-msg{min-height:16px;margin-top:6px;font-size:12px;color:var(--text)}
+.summary .sg-box button{display:block;margin:0;padding:8px 14px;font-size:11px;width:auto;letter-spacing:.08em;font-family:var(--mono);font-weight:700;cursor:pointer;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);background:rgba(79,214,255,.10);border:1px solid var(--accent);color:var(--accent)}
+</style>
 </head>
 <body>
 <div id="fx" aria-hidden="true"><div class="fx-aurora"></div><div class="fx-snow s1"></div><div class="fx-snow s2"></div><div class="fx-claw"></div><div class="fx-ember"></div></div>
@@ -4274,7 +4285,7 @@ function shState(){
 }
 /* Verdiente Fragmente, aus den Daten nachgerechnet */
 function fragLedger(){
-  var L={train:0, pr:0, weeks:0, events:0, prDay:{}, recDay:{}};
+  var L={train:0, pr:0, weeks:0, events:0, cards:0, prDay:{}, recDay:{}};
   var hasStr={};
   S.entries.forEach(function(e){ if(e.ex!=="run") hasStr[e.date]=1; });
   var seen={};
@@ -4291,10 +4302,15 @@ function fragLedger(){
     }catch(e){}
   });
   L.events+=eventFrags();
-  L.total=L.train+L.pr+L.weeks+L.events;
+  /* Fragmente aus Splintergate (Karten getauscht): je Installation die höchste eingelöste Summe */
+  var sgm=(S.shadow && S.shadow.sg) || {};
+  Object.keys(sgm).forEach(function(k){ var n=Math.floor(+sgm[k]); if(n>0) L.cards+=n; });
+  L.total=L.train+L.pr+L.weeks+L.events+L.cards;
   return L;
 }
 function fragBalance(){ return fragLedger().total-shState().spent; }
+/* Fragmente nur aus dem Training (ohne Splintergate) */
+function fragTrainTotal(L){ L=L||fragLedger(); return L.total-(L.cards||0); }
 function activeNormalShadow(){
   var s=shState();
   if(!s.active || s.owned[s.active]===undefined) return null;
@@ -4316,7 +4332,7 @@ function shCanAwaken(d){
 function awakenShadow(id){
   var d=shadowDef(id), s=shState();
   if(!d || s.owned[id]!==undefined || nextShadow()!==d || !shCanAwaken(d)) return false;
-  s.spent+=d.cost; s.owned[id]=0; s.hoardFrom=fragLedger().total;
+  s.spent+=d.cost; s.owned[id]=0; s.hoardFrom=fragTrainTotal();
   if(!s.active) s.active=id;
   save(); applyShadowFx();
   return true;
@@ -4326,7 +4342,7 @@ function upgradeShadow(id){
   if(r===undefined || r>=shMaxRank(id)) return false;
   var c=SH_UP[r];
   if(fragBalance()<c) return false;
-  s.spent+=c; s.owned[id]=r+1; s.hoardFrom=fragLedger().total;
+  s.spent+=c; s.owned[id]=r+1; s.hoardFrom=fragTrainTotal();
   save(); applyShadowFx();
   return true;
 }
@@ -4404,8 +4420,8 @@ function shStats(){
   o.earned = L.train+L.pr+L.weeks+L.events;     /* Fragmente aus Minispielen zählen hier nicht */
   Object.keys(L.recDay).forEach(function(d){ o.prs+=L.recDay[d]; });   /* Titel zählen Rekorde */
   o.bal = L.total - s.spent;
-  if(typeof s.hoardFrom!=="number") s.hoardFrom=L.total;   /* bestehende Armeen: ab jetzt zählen */
-  o.hoard = Math.max(0, L.total - s.hoardFrom);
+  if(typeof s.hoardFrom!=="number") s.hoardFrom=L.total-L.cards;   /* bestehende Armeen: ab jetzt zählen */
+  o.hoard = Math.max(0, (L.total-L.cards) - s.hoardFrom);          /* Splintergate zählt hier nicht */
   var fin={}, str={}, days={};
   (S.finishedDates||[]).forEach(function(d){ fin[d]=1; days[d]=1; });
   S.entries.forEach(function(e){ if(e.ex!=="run") str[e.date]=1; });
@@ -4466,6 +4482,155 @@ function renderShadowCard(){
   el.innerHTML=sig+'<div class="sh-info"><div class="sh-name">'+name+'</div><div class="sh-sub">'+sub+'</div></div><span class="sh-chev">›</span>';
   el.onclick=openShadowArmy;
 }
+
+/* ---------- Splintergate (Kartenspiel) ----------
+   Pack-Code: GYM.LOG → Splintergate (Gesamtstand, Format SG1).
+   Fragment-Code: Splintergate → GYM.LOG (Summe getauschter Fragmente, Format SGF1).
+   Beschreibung: claude/Splintergate-Pack-Code.md und claude/Splintergate-Fragment-Code.md.
+   Testphase: nur sichtbar mit S.sgTest (geheime Tippfolge), bis SG_LIVE gesetzt wird. */
+var SG_LIVE=false;
+var SG_WEEK_GOAL=3;      /* Woche zählt mit mindestens 3 Trainingstagen (Mo–So) */
+function sgOn(){ return SG_LIVE || !!(S && S.sgTest); }
+var SG_SEQ=["streak","logo","streak","logo","ring","ring","ring"], sgBuf=[], sgTimer=null;
+function sgTap(which){
+  if(SG_LIVE) return;
+  if(sgTimer) clearTimeout(sgTimer);
+  sgBuf.push(which);
+  function pre(){ for(var i=0;i<sgBuf.length;i++) if(sgBuf[i]!==SG_SEQ[i]) return false; return true; }
+  while(sgBuf.length && !pre()) sgBuf.shift();
+  sgTimer=setTimeout(function(){ sgBuf=[]; }, 9000);
+  if(sgBuf.length===SG_SEQ.length){
+    sgBuf=[];
+    S.sgTest=!S.sgTest; save();
+    buzz([20,40,20]);
+    toast(S.sgTest?"Splintergate-Test an · Schattenarmee":"Splintergate-Test aus");
+  }
+}
+function sgCrc32(str){
+  var crc=0xFFFFFFFF, c, i, k;
+  for(i=0;i<str.length;i++){
+    c=(crc^str.charCodeAt(i))&0xFF;
+    for(k=0;k<8;k++) c=(c&1)?((c>>>1)^0xEDB88320):(c>>>1);
+    crc=(crc>>>8)^c;
+  }
+  return ("00000000"+((crc^0xFFFFFFFF)>>>0).toString(16).toUpperCase()).slice(-8);
+}
+function sgEncode(state){
+  var json=JSON.stringify(state);
+  var b64=btoa(unescape(encodeURIComponent(json))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  return "SG1."+b64+"."+sgCrc32(b64);
+}
+var SG_GROUPS={"Brust":"brust","Rücken":"ruecken","Schultern":"schultern","Arme":"arme","Beine":"beine","Bauch":"bauch"};
+/* Heldentaten: je Muskelgruppe der stärkste Satz aller Zeiten (relativ zum Körpergewicht wie bei den Ligen) */
+function sgDeeds(){
+  var p=S.profile, af=p?ageFactor(p.age):1, best={}, out={};
+  S.entries.forEach(function(e){
+    if(e.ex==="run") return;
+    var ex=exById(e.ex); if(!ex || !SG_GROUPS[ex.group]) return;
+    var gf=(p && p.gender==="w") ? (ex.genderF || GENDER_F[ex.group] || 1) : 1;
+    var base=(p && ex.bench && p.weight) ? ex.bench*p.weight*gf*af : 1;
+    (e.setList||[]).forEach(function(s){
+      var v=est1RMFor(e.ex, s.eff, s.reps), rel=v/base, key=SG_GROUPS[ex.group];
+      if(!(v>0)) return;
+      if(!best[key] || rel>best[key].rel) best[key]={rel:rel, ex:ex, w:s.w, reps:s.reps, date:e.date};
+    });
+  });
+  Object.keys(best).forEach(function(key){
+    var b=best[key], g=b.ex.group;
+    var lg=(S.leaguePeak && S.leaguePeak[g]!==undefined) ? S.leaguePeak[g]+1 : 0;
+    out[key]={g:lg, x:setStr(b.ex, b.w, b.reps), u:b.ex.name, t:b.date};
+  });
+  return out;
+}
+function sgWeeks(){
+  var days={}, wk={}, n=0;
+  S.entries.forEach(function(e){ if(e.date) days[e.date]=1; });
+  Object.keys(days).forEach(function(d){ var w=weekStart(d); wk[w]=(wk[w]||0)+1; });
+  Object.keys(wk).forEach(function(w){ if(wk[w]>=SG_WEEK_GOAL) n++; });
+  return n;
+}
+function sgPackState(){
+  var s=shState(), sh={}, hr={};
+  SHADOWS.forEach(function(d){ if(s.owned[d.id]!==undefined) sh[d.id]=s.owned[d.id]+1; });
+  /* Herrscher erst ab dem 1. Februar 2027 */
+  if(v4Live() && S.monarch && S.monarch.shadows){
+    Object.keys(S.monarch.shadows).forEach(function(id){
+      var m=S.monarch.shadows[id], n=(m && m.wins) ? m.wins.length : 0;
+      if(n>0) hr[id]=n;
+    });
+  }
+  return {v:1, d:today(), w:sgWeeks(), l:levelFromXP(S.totalXP||0).level, s:sh, h:hr, b:sgDeeds()};
+}
+function sgPackCode(){ return sgEncode(sgPackState()); }
+function sgFragDecode(code){
+  var p=String(code||"").replace(/\s+/g,"").split(".");
+  if(p.length===3 && /^SG\d+$/.test(p[0])) return {error:"pack"};
+  if(p.length!==3 || p[0].indexOf("SGF")!==0) return {error:"format"};
+  if(p[0]!=="SGF1") return {error:"version"};
+  if(sgCrc32(p[1])!==p[2].toUpperCase()) return {error:"pruef"};
+  var b64=p[1].replace(/-/g,"+").replace(/_/g,"/");
+  while(b64.length%4) b64+="=";
+  try{
+    var o=JSON.parse(atob(b64));
+    if(!o || o.v!==1 || typeof o.i!=="string" || !/^[a-z0-9]{4,24}$/.test(o.i)) return {error:"pruef"};
+    var f=Math.floor(+o.f);
+    if(!isFinite(f) || f<0 || f>100000) return {error:"pruef"};
+    return {id:o.i, total:f, date:String(o.d||"")};
+  }catch(e){ return {error:"pruef"}; }
+}
+function sgFragRedeem(code){
+  var r=sgFragDecode(code); if(r.error) return r;
+  var s=shState(); s.sg=s.sg||{};
+  var add=r.total-(s.sg[r.id]||0);
+  if(add<=0) return {added:0};
+  s.sg[r.id]=r.total; save();
+  return {added:add};
+}
+var SG_ERR={pruef:"Code unvollständig, bitte in Splintergate neu kopieren.",
+            pack:"Das ist ein Pack-Code. Den löst du in Splintergate ein.",
+            version:"Bitte GYM.LOG aktualisieren.",
+            format:"Das ist kein Code aus Splintergate."};
+function sgPanelHTML(){
+  var code=sgPackCode();
+  return '<div class="sg-box">'+
+    '<h4>CODE FÜR SPLINTERGATE</h4>'+
+    '<p>In Splintergate unter Code einlösen einfügen.</p>'+
+    '<textarea id="sgCode" readonly>'+code+'</textarea>'+
+    '<button id="sgCopy" type="button">Kopieren</button>'+
+    '<div class="sg-sep"></div>'+
+    '<h4>CODE AUS SPLINTERGATE</h4>'+
+    '<p>Getauschte Karten bringen dir hier Schattenfragmente.</p>'+
+    '<input id="sgIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="SGF1…">'+
+    '<button id="sgRedeem" type="button" style="margin-top:8px">Einlösen</button>'+
+    '<div class="sg-msg" id="sgMsg"></div>'+
+  '</div>';
+}
+function sgCopy(text){
+  function done(){ toast("Code kopiert"); }
+  function fallback(){
+    var ta=document.getElementById("sgCode");
+    try{
+      ta.focus(); ta.select(); if(ta.setSelectionRange) ta.setSelectionRange(0, String(ta.value||"").length);
+      if(document.execCommand && document.execCommand("copy")){ done(); return; }
+    }catch(e){}
+    toast("Bitte den Code markieren und kopieren");
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, fallback); return; }
+  }catch(e){}
+  fallback();
+}
+function sgWire(){
+  if(!sgOn()) return;
+  var cp=document.getElementById("sgCopy"), rd=document.getElementById("sgRedeem");
+  if(cp) cp.addEventListener("click", function(){ sgCopy(sgPackCode()); });
+  if(rd) rd.addEventListener("click", function(){
+    var inp=document.getElementById("sgIn"), r=sgFragRedeem(inp?inp.value:"");
+    if(r.error){ var m=document.getElementById("sgMsg"); if(m) m.textContent=SG_ERR[r.error]; return; }
+    if(r.added>0){ toast("+"+r.added+" ◆ aus Splintergate"); openShadowArmy(); return; }
+    var m2=document.getElementById("sgMsg"); if(m2) m2.textContent="Nichts Neues aus Splintergate";
+  });
+}
 function openShadowArmy(){
   var box=document.getElementById("summaryBox"), s=shState(), L=fragLedger(), bal=L.total-s.spent, nx=nextShadow();
   box.className="summary";
@@ -4491,15 +4656,17 @@ function openShadowArmy(){
   }).join("");
   box.innerHTML='<button class="popup-x" id="popupX">×</button><h3>SCHATTENARMEE</h3>'+
     '<div class="sh-bal"><span class="sh-frag">'+Math.max(0,bal)+' ◆</span> Schattenfragmente'+
-      (bal<0?'<br><small>Durch gelöschte Trainings fehlen dir '+(-bal)+' ◆</small>':'')+'</div>'+
+      (bal<0?'<br><small>Durch gelöschte Trainings fehlen dir '+(-bal)+' ◆</small>':'')+(sgOn()&&L.cards>0?'<br><small>davon '+L.cards+' ◆ aus Splintergate</small>':'')+'</div>'+
     '<div class="sh-list">'+monarchSectionHTML()+rows+'</div>'+
     '<div class="sh-help">Fragmente gibt es für jedes abgeschlossene Training (+2, eins pro Tag), jeden neuen Bestwert (+3), '+
       'jede gesicherte Woche in einem großen Event (+5)'+(v4Live()?', jedes geschaffte große Event (+50) und jede geschaffte Challenge (+20). ':' und jedes geschaffte große Event (+50). ')+'Jeder Rang wertet die Optik etwas auf – '+
       'auf XP und Ligen haben Schatten keinen Einfluss. Für den Fortschritt deiner Armee gibt es eigene Titel und Erfolge.</div>'+
+    (sgOn()?sgPanelHTML():'')+
     '<button id="closeOverlay" style="background:rgba(4,8,18,.7);color:var(--text);border-color:var(--border);margin-top:10px;">Schließen</button>';
   function cl(){ closeOverlay(); box.className="summary"; renderAll(); checkAchievements(true); }
   document.getElementById("popupX").addEventListener("click", cl);
   document.getElementById("closeOverlay").addEventListener("click", cl);
+  sgWire();
   box.querySelectorAll("[data-mact]").forEach(function(b){
     b.addEventListener("click", function(){ setActiveMonarch(b.getAttribute("data-mact")); openShadowArmy(); });
   });
@@ -5128,6 +5295,7 @@ function titleListName(t){ return t.secret ? scramble(titleName(t), 13) : titleN
 var SECRET=["ring","logo","ring","logo","streak","streak","logo"];
 var secretBuf=[], secretTimer=null;
 function secretTap(which){
+  sgTap(which);
   if(S.codebreaker) return;
   if(secretTimer) clearTimeout(secretTimer);
   secretBuf.push(which);
