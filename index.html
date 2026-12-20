@@ -1493,6 +1493,15 @@
 .summary.sg-win .sg-box{margin-top:6px;flex:none}
 .summary.sg-win .sg-box textarea{height:120px}
 .summary.sg-win > button{flex:none}
+.summary > a.sg-go{display:block;flex:none;margin-top:15px;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;background:rgba(79,214,255,.16);border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-weight:700;padding:12px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.summary.sg-intro p{margin:0 0 9px}
+.summary.sg-intro p.sg-tag{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--text-dim);text-transform:uppercase;margin:0 0 10px}
+.summary.sg-intro p.sg-strong{color:var(--accent)}
+.summary.sg-intro p.sg-where{border-left:2px solid var(--accent);padding:6px 0 6px 10px;background:rgba(79,214,255,.07);color:var(--text)}
+.summary.sg-intro h4{margin-top:14px}
+.summary.sg-intro > button.btn-sec{flex:none;margin-top:8px}
+.sg-card-txt{font-size:12.5px;line-height:1.5;color:var(--text);margin:6px 0 0}
+a.sg-link{display:block;margin-top:12px;text-align:center;text-decoration:none;box-sizing:border-box}
 .summary .sg-box button{display:block;margin:0;padding:8px 14px;font-size:11px;width:auto;letter-spacing:.08em;font-family:var(--mono);font-weight:700;cursor:pointer;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);background:rgba(79,214,255,.10);border:1px solid var(--accent);color:var(--accent)}
 </style>
 </head>
@@ -1648,6 +1657,12 @@
         <div id="planList"></div>
         <p class="note">Tippe einen Trainingstag an, um Übungen hinzuzufügen oder zu entfernen. Den Namen eines Tages kannst du direkt im Feld ändern. Ligen und Erfolge passen sich automatisch an deine Übungen an.</p>
       </div>
+      <div class="card sg-card" style="margin-top:12px;">
+        <div class="chart-title">SPLINTERGATE</div>
+        <p class="sg-card-txt">Das Kartenspiel zu deinem Training. Dein Code bringt dort Torsplitter mit neuen Karten, deine Schatten und Heldentaten und lässt dein Lager am Tor wachsen.</p>
+        <a class="save-btn sg-link" id="sgLink" href="https://xkoalu.github.io/Splintergate-/" target="_blank" rel="noopener">Splintergate öffnen ↗</a>
+        <p class="note">Öffnet sich im Browser. Zum Spielen dort über Teilen → „Zum Home-Bildschirm“ installieren, denn im Browser Gespieltes landet nicht in der App. Deinen Code findest du in der Schattenarmee unter „Splintergate-Codes“.</p>
+      </div>
     </section>
     </div>
     <div id="settingsView" style="display:none">
@@ -1713,7 +1728,7 @@
 "use strict";
 
 var KEY = "gymlog_v2_state";
-var APP_VERSION = "4.0.5";
+var APP_VERSION = "4.1.0";
 
 /* ---------- Übungskatalog ----------
    bench = geschätztes 1RM eines durchschnittlich trainierten Mannes als Vielfaches
@@ -3914,7 +3929,7 @@ function openOath(y){
       document.getElementById("oRh").querySelectorAll("button").forEach(function(x){ x.className = x===b ? "on" : ""; });
     });
   });
-  function cl(){ closeOverlay(); box.className="summary"; }
+  function cl(){ closeOverlay(); box.className="summary"; startupContinue(); }
   document.getElementById("oNo").addEventListener("click", cl);
   document.getElementById("popupX").addEventListener("click", cl);
   document.getElementById("oOk").addEventListener("click", function(){
@@ -4494,24 +4509,43 @@ function renderShadowCard(){
    Pack-Code: GYM.LOG → Splintergate (Gesamtstand, Format SG1).
    Fragment-Code: Splintergate → GYM.LOG (Summe getauschter Fragmente, Format SGF1).
    Beschreibung: claude/Splintergate-Pack-Code.md und claude/Splintergate-Fragment-Code.md.
-   Testphase: nur sichtbar mit S.sgTest (geheime Tippfolge), bis SG_LIVE gesetzt wird. */
-var SG_LIVE=false;
+   Seit 4.1.0 für alle sichtbar (vorher versteckte Testphase). */
+var SG_LIVE=true;
+var SG_URL="https://xkoalu.github.io/Splintergate-/";
 var SG_WEEK_GOAL=3;      /* Woche zählt mit mindestens 3 Trainingstagen (Mo–So) */
-function sgOn(){ return SG_LIVE || !!(S && S.sgTest); }
-var SG_SEQ=["streak","logo","streak","logo","ring","ring","ring"], sgBuf=[], sgTimer=null;
-function sgTap(which){
-  if(SG_LIVE) return;
-  if(sgTimer) clearTimeout(sgTimer);
-  sgBuf.push(which);
-  function pre(){ for(var i=0;i<sgBuf.length;i++) if(sgBuf[i]!==SG_SEQ[i]) return false; return true; }
-  while(sgBuf.length && !pre()) sgBuf.shift();
-  sgTimer=setTimeout(function(){ sgBuf=[]; }, 9000);
-  if(sgBuf.length===SG_SEQ.length){
-    sgBuf=[];
-    S.sgTest=!S.sgTest; save();
-    buzz([20,40,20]);
-    toast(S.sgTest?"Splintergate-Test an · Schattenarmee":"Splintergate-Test aus");
-  }
+function sgOn(){ return SG_LIVE; }
+/* Einführung: einmal pro Gerät, als letzter Startschritt (nach Neuigkeit und Event-Hinweisen) */
+function maybeSgIntro(){
+  if(!SG_LIVE || !S || !S.profile || S.sgIntro) return false;
+  S.sgIntro=1; save();
+  return openSgIntro(startupContinue);
+}
+function openSgIntro(after){
+  var box=document.getElementById("summaryBox");
+  box.className="summary info sg-intro";
+  box.style.removeProperty("--sc");
+  box.innerHTML='<button class="popup-x" id="popupX">\u00d7</button><h3>SPLINTERGATE</h3>'+
+    '<div class="info-scroll">'+
+      '<p class="sg-tag">Das Kartenspiel zu deinem Training</p>'+
+      '<p>Nach jeder abgeschlossenen Woche lohnt sich ein neuer Code. In Splintergate eingelöst, bringt er Torsplitter mit neuen Karten, deine Schatten und Heldentaten und Tatkraft aus deinem Training.</p>'+
+      '<p class="sg-where">Deinen Code findest du in der Schattenarmee: Tippe oben auf deine Schattenfragmente (\u25c6) und dann auf \u201eSplintergate-Codes\u201c.</p>'+
+      '<p>Mit Tatkraft und Staub baust du dein Lager am Tor aus: das Tor und fünf Gebäude mit je zehn Stufen. In der Chronik spielst du die Geschichte Kapitel für Kapitel, jedes mit einem eigenen Duell, und schaltest dazu den Roman \u201eVevra\u201c frei. Vom Späherposten schickst du Teams auf Expedition, im Archiv sammelt sich, was du drüben gesehen hast.</p>'+
+      '<p class="sg-strong">Je mehr du trainierst, desto schneller wächst dein Lager.</p>'+
+      '<h4>So kommt dein Code rüber</h4>'+
+      '<ul class="news-list">'+
+        '<li>Im Fenster \u201eSplintergate-Codes\u201c kopierst du den Code und fügst ihn in Splintergate unter \u201eCode einlösen\u201c ein</li>'+
+        '<li>Der Code enthält immer deinen ganzen Stand. Lässt du eine Woche aus, bringt der nächste Code alles mit</li>'+
+        '<li>Übrige Karten tauschst du in Splintergate gegen Schattenfragmente und löst sie im selben Fenster hier ein</li>'+
+        '<li>Beide Apps speichern nur auf deinem Gerät. Installiere Splintergate wie GYM.LOG auf dem Home-Bildschirm, denn im Browser Gespieltes landet nicht in der App</li>'+
+      '</ul>'+
+    '</div>'+
+    '<a class="sg-go" id="sgGo" href="'+SG_URL+'" target="_blank" rel="noopener">Splintergate öffnen \u2197</a>'+
+    '<button id="closeOverlay" class="btn-sec">Verstanden</button>';
+  function cl(){ closeOverlay(); box.className="summary"; if(after) after(); }
+  document.getElementById("closeOverlay").addEventListener("click", cl);
+  document.getElementById("popupX").addEventListener("click", cl);
+  openOverlay();
+  return true;
 }
 function sgCrc32(str){
   var crc=0xFFFFFFFF, c, i, k;
@@ -4684,7 +4718,8 @@ function openShadowArmy(){
     '<div class="sh-list">'+monarchSectionHTML()+rows+'</div>'+
     '<div class="sh-help">Fragmente gibt es für jedes abgeschlossene Training (+2, eins pro Tag), jeden neuen Bestwert (+3), '+
       'jede gesicherte Woche in einem großen Event (+5)'+(v4Live()?', jedes geschaffte große Event (+50) und jede geschaffte Challenge (+20). ':' und jedes geschaffte große Event (+50). ')+'Jeder Rang wertet die Optik etwas auf – '+
-      'auf XP und Ligen haben Schatten keinen Einfluss. Für den Fortschritt deiner Armee gibt es eigene Titel und Erfolge.</div>'+
+      'auf XP und Ligen haben Schatten keinen Einfluss. Für den Fortschritt deiner Armee gibt es eigene Titel und Erfolge. '+
+      'Auch übrige Karten aus Splintergate lassen sich gegen Fragmente tauschen.</div>'+
     (sgOn()?sgOpenHTML():'')+
     '<button id="closeOverlay" style="background:rgba(4,8,18,.7);color:var(--text);border-color:var(--border);margin-top:10px;">Schließen</button>';
   function cl(){ closeOverlay(); box.className="summary"; renderAll(); checkAchievements(true); }
@@ -5319,7 +5354,6 @@ function titleListName(t){ return t.secret ? scramble(titleName(t), 13) : titleN
 var SECRET=["ring","logo","ring","logo","streak","streak","logo"];
 var secretBuf=[], secretTimer=null;
 function secretTap(which){
-  sgTap(which);
   if(S.codebreaker) return;
   if(secretTimer) clearTimeout(secretTimer);
   secretBuf.push(which);
@@ -5385,6 +5419,11 @@ function openCodebreaker(){
 
 /* ---------- Update-Neuigkeiten ---------- */
 var NEWS=[
+ {v:"4.1.0", t:"Splintergate ist da", items:[
+   "Splintergate ist das neue Kartenspiel zu deinem Training. Dein Training bringt dort neue Karten und lässt dein Lager wachsen",
+   "Deinen Code findest du in der Schattenarmee unter Splintergate-Codes: kopieren und in Splintergate einfügen",
+   "Im Profil führt ein Knopf direkt zu Splintergate"
+ ]},
  {v:"4.0.5", t:"Drei Titel mit neuem Namen", items:[
    "Der Titel aus dem Winter Arc heißt jetzt Herrscher des Frosts bzw. Herrscherin des Frosts",
    "Aus Schattenmonarch wird Herrscher der Schatten bzw. Herrscherin der Schatten",
@@ -8451,6 +8490,7 @@ function startSteps(){
   if(!START_STEPS){
     START_STEPS=[maybeRueckblick, maybeShowNews, maybeArcNotice, arcStartupCheck, v4Celebrate];
     if(typeof maybeEventIntro==="function") START_STEPS.push(maybeEventIntro);
+    START_STEPS.push(maybeSgIntro);
   }
   return START_STEPS;
 }
@@ -10339,6 +10379,7 @@ function jagdSplash(sp){
 }
 
 if(!S.plan) S.plan=defaultPlan();
+try{ if(S.sgTest!==undefined){ delete S.sgTest; save(); } }catch(e){}
 rebuildEX();
 updateTimerUI();
 v4Transition();
